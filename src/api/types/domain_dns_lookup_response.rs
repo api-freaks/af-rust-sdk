@@ -18,8 +18,8 @@ pub struct DomainDnsLookupResponse {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub domain_registered: Option<bool>,
     #[serde(rename = "dnsTypes")]
-    #[serde(default)]
-    pub dns_types: DomainDnsLookupResponseDnsTypes,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dns_types: Option<DomainDnsLookupResponseDnsTypes>,
     /// List of DNS records, each based on its type.
     #[serde(rename = "dnsRecords")]
     #[serde(default)]
@@ -88,7 +88,6 @@ impl DomainDnsLookupResponseBuilder {
     /// This method will fail if any of the following fields are not set:
     /// - [`status`](DomainDnsLookupResponseBuilder::status)
     /// - [`query_time`](DomainDnsLookupResponseBuilder::query_time)
-    /// - [`dns_types`](DomainDnsLookupResponseBuilder::dns_types)
     /// - [`dns_records`](DomainDnsLookupResponseBuilder::dns_records)
     pub fn build(self) -> Result<DomainDnsLookupResponse, BuildError> {
         Ok(DomainDnsLookupResponse {
@@ -100,9 +99,7 @@ impl DomainDnsLookupResponseBuilder {
                 .ok_or_else(|| BuildError::missing_field("query_time"))?,
             domain_name: self.domain_name,
             domain_registered: self.domain_registered,
-            dns_types: self
-                .dns_types
-                .ok_or_else(|| BuildError::missing_field("dns_types"))?,
+            dns_types: self.dns_types,
             dns_records: self
                 .dns_records
                 .ok_or_else(|| BuildError::missing_field("dns_records"))?,

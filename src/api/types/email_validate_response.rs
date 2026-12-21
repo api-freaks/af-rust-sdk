@@ -17,10 +17,10 @@ pub struct EmailValidateResponse {
     pub valid_syntax: bool,
     #[serde(default)]
     pub domain: EmailValidateResponseDomain,
-    #[serde(default)]
-    pub account: EmailValidateResponseAccount,
-    #[serde(default)]
-    pub dns: EmailValidateResponseDns,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub account: Option<EmailValidateResponseAccount>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dns: Option<EmailValidateResponseDns>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ip: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -112,8 +112,6 @@ impl EmailValidateResponseBuilder {
     /// - [`valid_email`](EmailValidateResponseBuilder::valid_email)
     /// - [`valid_syntax`](EmailValidateResponseBuilder::valid_syntax)
     /// - [`domain`](EmailValidateResponseBuilder::domain)
-    /// - [`account`](EmailValidateResponseBuilder::account)
-    /// - [`dns`](EmailValidateResponseBuilder::dns)
     pub fn build(self) -> Result<EmailValidateResponse, BuildError> {
         Ok(EmailValidateResponse {
             success: self
@@ -133,10 +131,8 @@ impl EmailValidateResponseBuilder {
             domain: self
                 .domain
                 .ok_or_else(|| BuildError::missing_field("domain"))?,
-            account: self
-                .account
-                .ok_or_else(|| BuildError::missing_field("account"))?,
-            dns: self.dns.ok_or_else(|| BuildError::missing_field("dns"))?,
+            account: self.account,
+            dns: self.dns,
             ip: self.ip,
             address: self.address,
         })

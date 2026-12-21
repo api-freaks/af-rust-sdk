@@ -16,8 +16,8 @@ pub struct IbanValidateResponseBankData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub branch_code: Option<String>,
     /// Country name extracted from IBAN.
-    #[serde(default)]
-    pub country: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
     /// Alpha-2 standard country code extracted from IBAN.
     #[serde(default)]
     pub country_iso2: String,
@@ -31,8 +31,8 @@ pub struct IbanValidateResponseBankData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub account: Option<String>,
     /// Indicates whether given IBAN country supports Single Euro Payments Area (SEPA)
-    #[serde(default)]
-    pub sepa: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sepa: Option<bool>,
     /// Name of the branch or office. Null when not resolvable.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub branch_name: Option<String>,
@@ -136,25 +136,21 @@ impl IbanValidateResponseBankDataBuilder {
 
     /// Consumes the builder and constructs a [`IbanValidateResponseBankData`].
     /// This method will fail if any of the following fields are not set:
-    /// - [`country`](IbanValidateResponseBankDataBuilder::country)
     /// - [`country_iso2`](IbanValidateResponseBankDataBuilder::country_iso2)
-    /// - [`sepa`](IbanValidateResponseBankDataBuilder::sepa)
     pub fn build(self) -> Result<IbanValidateResponseBankData, BuildError> {
         Ok(IbanValidateResponseBankData {
             bic: self.bic,
             bank: self.bank,
             bank_code: self.bank_code,
             branch_code: self.branch_code,
-            country: self
-                .country
-                .ok_or_else(|| BuildError::missing_field("country"))?,
+            country: self.country,
             country_iso2: self
                 .country_iso2
                 .ok_or_else(|| BuildError::missing_field("country_iso2"))?,
             city: self.city,
             address: self.address,
             account: self.account,
-            sepa: self.sepa.ok_or_else(|| BuildError::missing_field("sepa"))?,
+            sepa: self.sepa,
             branch_name: self.branch_name,
             instit_type: self.instit_type,
             postal_code: self.postal_code,

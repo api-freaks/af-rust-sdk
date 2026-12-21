@@ -9,10 +9,10 @@ pub struct BulkEmailValidateResponseEmailResponseItemAddressSecurity {
     pub is_tor: bool,
     #[serde(default)]
     pub is_proxy: bool,
-    #[serde(default)]
-    pub proxy_type: String,
-    #[serde(default)]
-    pub proxy_provider: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub proxy_type: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub proxy_provider: Option<String>,
     #[serde(default)]
     pub is_anonymous: bool,
     #[serde(default)]
@@ -110,8 +110,6 @@ impl BulkEmailValidateResponseEmailResponseItemAddressSecurityBuilder {
     /// - [`threat_score`](BulkEmailValidateResponseEmailResponseItemAddressSecurityBuilder::threat_score)
     /// - [`is_tor`](BulkEmailValidateResponseEmailResponseItemAddressSecurityBuilder::is_tor)
     /// - [`is_proxy`](BulkEmailValidateResponseEmailResponseItemAddressSecurityBuilder::is_proxy)
-    /// - [`proxy_type`](BulkEmailValidateResponseEmailResponseItemAddressSecurityBuilder::proxy_type)
-    /// - [`proxy_provider`](BulkEmailValidateResponseEmailResponseItemAddressSecurityBuilder::proxy_provider)
     /// - [`is_anonymous`](BulkEmailValidateResponseEmailResponseItemAddressSecurityBuilder::is_anonymous)
     /// - [`is_known_attacker`](BulkEmailValidateResponseEmailResponseItemAddressSecurityBuilder::is_known_attacker)
     /// - [`is_spam`](BulkEmailValidateResponseEmailResponseItemAddressSecurityBuilder::is_spam)
@@ -131,12 +129,8 @@ impl BulkEmailValidateResponseEmailResponseItemAddressSecurityBuilder {
             is_proxy: self
                 .is_proxy
                 .ok_or_else(|| BuildError::missing_field("is_proxy"))?,
-            proxy_type: self
-                .proxy_type
-                .ok_or_else(|| BuildError::missing_field("proxy_type"))?,
-            proxy_provider: self
-                .proxy_provider
-                .ok_or_else(|| BuildError::missing_field("proxy_provider"))?,
+            proxy_type: self.proxy_type,
+            proxy_provider: self.proxy_provider,
             is_anonymous: self
                 .is_anonymous
                 .ok_or_else(|| BuildError::missing_field("is_anonymous"))?,

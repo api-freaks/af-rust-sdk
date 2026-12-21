@@ -22,8 +22,8 @@ pub struct BulkDomainDnsLookupResponseBulkDnsInfoItem {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ip_address: Option<String>,
     #[serde(rename = "dnsTypes")]
-    #[serde(default)]
-    pub dns_types: BulkDomainDnsLookupResponseBulkDnsInfoItemDnsTypes,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dns_types: Option<BulkDomainDnsLookupResponseBulkDnsInfoItemDnsTypes>,
     /// List of DNS records, each based on its type.
     #[serde(rename = "dnsRecords")]
     #[serde(default)]
@@ -91,7 +91,6 @@ impl BulkDomainDnsLookupResponseBulkDnsInfoItemBuilder {
     /// This method will fail if any of the following fields are not set:
     /// - [`status`](BulkDomainDnsLookupResponseBulkDnsInfoItemBuilder::status)
     /// - [`query_time`](BulkDomainDnsLookupResponseBulkDnsInfoItemBuilder::query_time)
-    /// - [`dns_types`](BulkDomainDnsLookupResponseBulkDnsInfoItemBuilder::dns_types)
     /// - [`dns_records`](BulkDomainDnsLookupResponseBulkDnsInfoItemBuilder::dns_records)
     pub fn build(self) -> Result<BulkDomainDnsLookupResponseBulkDnsInfoItem, BuildError> {
         Ok(BulkDomainDnsLookupResponseBulkDnsInfoItem {
@@ -104,9 +103,7 @@ impl BulkDomainDnsLookupResponseBulkDnsInfoItemBuilder {
             domain_name: self.domain_name,
             domain_registered: self.domain_registered,
             ip_address: self.ip_address,
-            dns_types: self
-                .dns_types
-                .ok_or_else(|| BuildError::missing_field("dns_types"))?,
+            dns_types: self.dns_types,
             dns_records: self
                 .dns_records
                 .ok_or_else(|| BuildError::missing_field("dns_records"))?,

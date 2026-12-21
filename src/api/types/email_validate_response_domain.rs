@@ -4,12 +4,12 @@ pub use crate::prelude::*;
 pub struct EmailValidateResponseDomain {
     #[serde(default)]
     pub name: String,
-    #[serde(default)]
-    pub disposable: bool,
-    #[serde(default)]
-    pub spam: bool,
-    #[serde(default)]
-    pub free: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub disposable: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spam: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub free: Option<bool>,
     #[serde(rename = "catchAll")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub catch_all: Option<bool>,
@@ -69,18 +69,13 @@ impl EmailValidateResponseDomainBuilder {
     /// Consumes the builder and constructs a [`EmailValidateResponseDomain`].
     /// This method will fail if any of the following fields are not set:
     /// - [`name`](EmailValidateResponseDomainBuilder::name)
-    /// - [`disposable`](EmailValidateResponseDomainBuilder::disposable)
-    /// - [`spam`](EmailValidateResponseDomainBuilder::spam)
-    /// - [`free`](EmailValidateResponseDomainBuilder::free)
     /// - [`valid_domain`](EmailValidateResponseDomainBuilder::valid_domain)
     pub fn build(self) -> Result<EmailValidateResponseDomain, BuildError> {
         Ok(EmailValidateResponseDomain {
             name: self.name.ok_or_else(|| BuildError::missing_field("name"))?,
-            disposable: self
-                .disposable
-                .ok_or_else(|| BuildError::missing_field("disposable"))?,
-            spam: self.spam.ok_or_else(|| BuildError::missing_field("spam"))?,
-            free: self.free.ok_or_else(|| BuildError::missing_field("free"))?,
+            disposable: self.disposable,
+            spam: self.spam,
+            free: self.free,
             catch_all: self.catch_all,
             valid_domain: self
                 .valid_domain
