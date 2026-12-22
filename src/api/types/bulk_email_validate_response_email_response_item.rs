@@ -17,10 +17,10 @@ pub struct BulkEmailValidateResponseEmailResponseItem {
     pub valid_syntax: bool,
     #[serde(default)]
     pub domain: BulkEmailValidateResponseEmailResponseItemDomain,
-    #[serde(default)]
-    pub account: BulkEmailValidateResponseEmailResponseItemAccount,
-    #[serde(default)]
-    pub dns: BulkEmailValidateResponseEmailResponseItemDns,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub account: Option<BulkEmailValidateResponseEmailResponseItemAccount>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dns: Option<BulkEmailValidateResponseEmailResponseItemDns>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ip: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -115,8 +115,6 @@ impl BulkEmailValidateResponseEmailResponseItemBuilder {
     /// - [`valid_email`](BulkEmailValidateResponseEmailResponseItemBuilder::valid_email)
     /// - [`valid_syntax`](BulkEmailValidateResponseEmailResponseItemBuilder::valid_syntax)
     /// - [`domain`](BulkEmailValidateResponseEmailResponseItemBuilder::domain)
-    /// - [`account`](BulkEmailValidateResponseEmailResponseItemBuilder::account)
-    /// - [`dns`](BulkEmailValidateResponseEmailResponseItemBuilder::dns)
     pub fn build(self) -> Result<BulkEmailValidateResponseEmailResponseItem, BuildError> {
         Ok(BulkEmailValidateResponseEmailResponseItem {
             success: self
@@ -136,10 +134,8 @@ impl BulkEmailValidateResponseEmailResponseItemBuilder {
             domain: self
                 .domain
                 .ok_or_else(|| BuildError::missing_field("domain"))?,
-            account: self
-                .account
-                .ok_or_else(|| BuildError::missing_field("account"))?,
-            dns: self.dns.ok_or_else(|| BuildError::missing_field("dns"))?,
+            account: self.account,
+            dns: self.dns,
             ip: self.ip,
             address: self.address,
         })

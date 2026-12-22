@@ -9,10 +9,10 @@ pub struct EmailValidateResponseAddressSecurity {
     pub is_tor: bool,
     #[serde(default)]
     pub is_proxy: bool,
-    #[serde(default)]
-    pub proxy_type: String,
-    #[serde(default)]
-    pub proxy_provider: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub proxy_type: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub proxy_provider: Option<String>,
     #[serde(default)]
     pub is_anonymous: bool,
     #[serde(default)]
@@ -110,8 +110,6 @@ impl EmailValidateResponseAddressSecurityBuilder {
     /// - [`threat_score`](EmailValidateResponseAddressSecurityBuilder::threat_score)
     /// - [`is_tor`](EmailValidateResponseAddressSecurityBuilder::is_tor)
     /// - [`is_proxy`](EmailValidateResponseAddressSecurityBuilder::is_proxy)
-    /// - [`proxy_type`](EmailValidateResponseAddressSecurityBuilder::proxy_type)
-    /// - [`proxy_provider`](EmailValidateResponseAddressSecurityBuilder::proxy_provider)
     /// - [`is_anonymous`](EmailValidateResponseAddressSecurityBuilder::is_anonymous)
     /// - [`is_known_attacker`](EmailValidateResponseAddressSecurityBuilder::is_known_attacker)
     /// - [`is_spam`](EmailValidateResponseAddressSecurityBuilder::is_spam)
@@ -129,12 +127,8 @@ impl EmailValidateResponseAddressSecurityBuilder {
             is_proxy: self
                 .is_proxy
                 .ok_or_else(|| BuildError::missing_field("is_proxy"))?,
-            proxy_type: self
-                .proxy_type
-                .ok_or_else(|| BuildError::missing_field("proxy_type"))?,
-            proxy_provider: self
-                .proxy_provider
-                .ok_or_else(|| BuildError::missing_field("proxy_provider"))?,
+            proxy_type: self.proxy_type,
+            proxy_provider: self.proxy_provider,
             is_anonymous: self
                 .is_anonymous
                 .ok_or_else(|| BuildError::missing_field("is_anonymous"))?,

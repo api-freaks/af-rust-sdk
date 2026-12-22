@@ -4,26 +4,26 @@ pub use crate::prelude::*;
 pub struct AsnWhoisLookupResponseParsedWhoisResponseAutNumsItem {
     #[serde(default)]
     pub aut_num: String,
-    #[serde(default)]
-    pub as_handle: String,
-    #[serde(default)]
-    pub as_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_handle: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_name: Option<String>,
     #[serde(default)]
     pub tech_contacts: Vec<String>,
-    #[serde(default)]
-    pub abuse_contacts: Vec<String>,
-    #[serde(default)]
-    pub date_created: NaiveDate,
-    #[serde(default)]
-    pub date_updated: NaiveDate,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub abuse_contacts: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub date_created: Option<NaiveDate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub date_updated: Option<NaiveDate>,
     #[serde(default)]
     pub source: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
+    pub description: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub country: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub status: Option<Vec<String>>,
+    pub status: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_of: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -67,9 +67,9 @@ pub struct AsnWhoisLookupResponseParsedWhoisResponseAutNumsItemBuilder {
     date_created: Option<NaiveDate>,
     date_updated: Option<NaiveDate>,
     source: Option<String>,
-    description: Option<String>,
+    description: Option<Vec<String>>,
     country: Option<String>,
-    status: Option<Vec<String>>,
+    status: Option<String>,
     member_of: Option<Vec<String>>,
     import_via: Option<Vec<String>>,
     import: Option<Vec<String>>,
@@ -125,8 +125,8 @@ impl AsnWhoisLookupResponseParsedWhoisResponseAutNumsItemBuilder {
         self
     }
 
-    pub fn description(mut self, value: impl Into<String>) -> Self {
-        self.description = Some(value.into());
+    pub fn description(mut self, value: Vec<String>) -> Self {
+        self.description = Some(value);
         self
     }
 
@@ -135,8 +135,8 @@ impl AsnWhoisLookupResponseParsedWhoisResponseAutNumsItemBuilder {
         self
     }
 
-    pub fn status(mut self, value: Vec<String>) -> Self {
-        self.status = Some(value);
+    pub fn status(mut self, value: impl Into<String>) -> Self {
+        self.status = Some(value.into());
         self
     }
 
@@ -203,36 +203,21 @@ impl AsnWhoisLookupResponseParsedWhoisResponseAutNumsItemBuilder {
     /// Consumes the builder and constructs a [`AsnWhoisLookupResponseParsedWhoisResponseAutNumsItem`].
     /// This method will fail if any of the following fields are not set:
     /// - [`aut_num`](AsnWhoisLookupResponseParsedWhoisResponseAutNumsItemBuilder::aut_num)
-    /// - [`as_handle`](AsnWhoisLookupResponseParsedWhoisResponseAutNumsItemBuilder::as_handle)
-    /// - [`as_name`](AsnWhoisLookupResponseParsedWhoisResponseAutNumsItemBuilder::as_name)
     /// - [`tech_contacts`](AsnWhoisLookupResponseParsedWhoisResponseAutNumsItemBuilder::tech_contacts)
-    /// - [`abuse_contacts`](AsnWhoisLookupResponseParsedWhoisResponseAutNumsItemBuilder::abuse_contacts)
-    /// - [`date_created`](AsnWhoisLookupResponseParsedWhoisResponseAutNumsItemBuilder::date_created)
-    /// - [`date_updated`](AsnWhoisLookupResponseParsedWhoisResponseAutNumsItemBuilder::date_updated)
     /// - [`source`](AsnWhoisLookupResponseParsedWhoisResponseAutNumsItemBuilder::source)
     pub fn build(self) -> Result<AsnWhoisLookupResponseParsedWhoisResponseAutNumsItem, BuildError> {
         Ok(AsnWhoisLookupResponseParsedWhoisResponseAutNumsItem {
             aut_num: self
                 .aut_num
                 .ok_or_else(|| BuildError::missing_field("aut_num"))?,
-            as_handle: self
-                .as_handle
-                .ok_or_else(|| BuildError::missing_field("as_handle"))?,
-            as_name: self
-                .as_name
-                .ok_or_else(|| BuildError::missing_field("as_name"))?,
+            as_handle: self.as_handle,
+            as_name: self.as_name,
             tech_contacts: self
                 .tech_contacts
                 .ok_or_else(|| BuildError::missing_field("tech_contacts"))?,
-            abuse_contacts: self
-                .abuse_contacts
-                .ok_or_else(|| BuildError::missing_field("abuse_contacts"))?,
-            date_created: self
-                .date_created
-                .ok_or_else(|| BuildError::missing_field("date_created"))?,
-            date_updated: self
-                .date_updated
-                .ok_or_else(|| BuildError::missing_field("date_updated"))?,
+            abuse_contacts: self.abuse_contacts,
+            date_created: self.date_created,
+            date_updated: self.date_updated,
             source: self
                 .source
                 .ok_or_else(|| BuildError::missing_field("source"))?,

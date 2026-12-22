@@ -3,14 +3,14 @@ pub use crate::prelude::*;
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
 pub struct DomainSslChainLookupResponseSslCertificatesItemExtensions {
     #[serde(rename = "authorityKeyIdentifier")]
-    #[serde(default)]
-    pub authority_key_identifier: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub authority_key_identifier: Option<String>,
     #[serde(rename = "subjectKeyIdentifier")]
-    #[serde(default)]
-    pub subject_key_identifier: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subject_key_identifier: Option<String>,
     #[serde(rename = "keyUsages")]
-    #[serde(default)]
-    pub key_usages: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub key_usages: Option<Vec<String>>,
     #[serde(rename = "extendedKeyUsages")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extended_key_usages: Option<Vec<String>>,
@@ -108,23 +108,13 @@ impl DomainSslChainLookupResponseSslCertificatesItemExtensionsBuilder {
     }
 
     /// Consumes the builder and constructs a [`DomainSslChainLookupResponseSslCertificatesItemExtensions`].
-    /// This method will fail if any of the following fields are not set:
-    /// - [`authority_key_identifier`](DomainSslChainLookupResponseSslCertificatesItemExtensionsBuilder::authority_key_identifier)
-    /// - [`subject_key_identifier`](DomainSslChainLookupResponseSslCertificatesItemExtensionsBuilder::subject_key_identifier)
-    /// - [`key_usages`](DomainSslChainLookupResponseSslCertificatesItemExtensionsBuilder::key_usages)
     pub fn build(
         self,
     ) -> Result<DomainSslChainLookupResponseSslCertificatesItemExtensions, BuildError> {
         Ok(DomainSslChainLookupResponseSslCertificatesItemExtensions {
-            authority_key_identifier: self
-                .authority_key_identifier
-                .ok_or_else(|| BuildError::missing_field("authority_key_identifier"))?,
-            subject_key_identifier: self
-                .subject_key_identifier
-                .ok_or_else(|| BuildError::missing_field("subject_key_identifier"))?,
-            key_usages: self
-                .key_usages
-                .ok_or_else(|| BuildError::missing_field("key_usages"))?,
+            authority_key_identifier: self.authority_key_identifier,
+            subject_key_identifier: self.subject_key_identifier,
+            key_usages: self.key_usages,
             extended_key_usages: self.extended_key_usages,
             crl_distribution_points: self.crl_distribution_points,
             authority_info_access: self.authority_info_access,

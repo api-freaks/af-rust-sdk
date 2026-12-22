@@ -8,12 +8,12 @@ pub struct AsnWhoisLookupResponseParsedWhoisResponse {
     pub whois_server: String,
     #[serde(default)]
     pub aut_nums: Vec<AsnWhoisLookupResponseParsedWhoisResponseAutNumsItem>,
-    #[serde(default)]
-    pub organization: AsnWhoisLookupResponseParsedWhoisResponseOrganization,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub organization: Option<AsnWhoisLookupResponseParsedWhoisResponseOrganization>,
     #[serde(default)]
     pub technical_contacts: Vec<AsnWhoisLookupResponseParsedWhoisResponseTechnicalContactsItem>,
-    #[serde(default)]
-    pub abuse_contacts: Vec<AsnWhoisLookupResponseParsedWhoisResponseAbuseContactsItem>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub abuse_contacts: Option<Vec<AsnWhoisLookupResponseParsedWhoisResponseAbuseContactsItem>>,
     /// Timestamp when the WHOIS query was executed, in `YYYY-MM-DD HH:mm:ss` format — not ISO 8601 (no `T` separator, no milliseconds, no `Z`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub query_time: Option<String>,
@@ -108,9 +108,7 @@ impl AsnWhoisLookupResponseParsedWhoisResponseBuilder {
     /// - [`status`](AsnWhoisLookupResponseParsedWhoisResponseBuilder::status)
     /// - [`whois_server`](AsnWhoisLookupResponseParsedWhoisResponseBuilder::whois_server)
     /// - [`aut_nums`](AsnWhoisLookupResponseParsedWhoisResponseBuilder::aut_nums)
-    /// - [`organization`](AsnWhoisLookupResponseParsedWhoisResponseBuilder::organization)
     /// - [`technical_contacts`](AsnWhoisLookupResponseParsedWhoisResponseBuilder::technical_contacts)
-    /// - [`abuse_contacts`](AsnWhoisLookupResponseParsedWhoisResponseBuilder::abuse_contacts)
     pub fn build(self) -> Result<AsnWhoisLookupResponseParsedWhoisResponse, BuildError> {
         Ok(AsnWhoisLookupResponseParsedWhoisResponse {
             status: self
@@ -122,15 +120,11 @@ impl AsnWhoisLookupResponseParsedWhoisResponseBuilder {
             aut_nums: self
                 .aut_nums
                 .ok_or_else(|| BuildError::missing_field("aut_nums"))?,
-            organization: self
-                .organization
-                .ok_or_else(|| BuildError::missing_field("organization"))?,
+            organization: self.organization,
             technical_contacts: self
                 .technical_contacts
                 .ok_or_else(|| BuildError::missing_field("technical_contacts"))?,
-            abuse_contacts: self
-                .abuse_contacts
-                .ok_or_else(|| BuildError::missing_field("abuse_contacts"))?,
+            abuse_contacts: self.abuse_contacts,
             query_time: self.query_time,
             r_whois_raw_response: self.r_whois_raw_response,
             whois_raw_response: self.whois_raw_response,

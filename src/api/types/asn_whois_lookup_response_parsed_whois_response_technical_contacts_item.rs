@@ -4,10 +4,10 @@ pub use crate::prelude::*;
 pub struct AsnWhoisLookupResponseParsedWhoisResponseTechnicalContactsItem {
     #[serde(default)]
     pub handle: String,
-    #[serde(default)]
-    pub name: String,
-    #[serde(default)]
-    pub email: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub email: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub phone: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -60,8 +60,6 @@ impl AsnWhoisLookupResponseParsedWhoisResponseTechnicalContactsItemBuilder {
     /// Consumes the builder and constructs a [`AsnWhoisLookupResponseParsedWhoisResponseTechnicalContactsItem`].
     /// This method will fail if any of the following fields are not set:
     /// - [`handle`](AsnWhoisLookupResponseParsedWhoisResponseTechnicalContactsItemBuilder::handle)
-    /// - [`name`](AsnWhoisLookupResponseParsedWhoisResponseTechnicalContactsItemBuilder::name)
-    /// - [`email`](AsnWhoisLookupResponseParsedWhoisResponseTechnicalContactsItemBuilder::email)
     pub fn build(
         self,
     ) -> Result<AsnWhoisLookupResponseParsedWhoisResponseTechnicalContactsItem, BuildError> {
@@ -70,10 +68,8 @@ impl AsnWhoisLookupResponseParsedWhoisResponseTechnicalContactsItemBuilder {
                 handle: self
                     .handle
                     .ok_or_else(|| BuildError::missing_field("handle"))?,
-                name: self.name.ok_or_else(|| BuildError::missing_field("name"))?,
-                email: self
-                    .email
-                    .ok_or_else(|| BuildError::missing_field("email"))?,
+                name: self.name,
+                email: self.email,
                 phone: self.phone,
                 source: self.source,
             },
