@@ -59,7 +59,7 @@ impl ByteStream {
     pub async fn collect(mut self) -> Result<Vec<u8>, ApiError> {
         let mut result = Vec::new();
         while let Some(chunk) = self.inner.next().await {
-            result.extend_from_slice(&chunk.map_err(ApiError::Network)?);
+            result.extend_from_slice(&chunk.map_err(network_error)?);
         }
         Ok(result)
     }
@@ -79,7 +79,7 @@ impl ByteStream {
     pub async fn try_next(&mut self) -> Result<Option<bytes::Bytes>, ApiError> {
         match self.inner.next().await {
             Some(Ok(bytes)) => Ok(Some(bytes)),
-            Some(Err(e)) => Err(ApiError::Network(e)),
+            Some(Err(e)) => Err(network_error(e)),
             None => Ok(None),
         }
     }
@@ -96,7 +96,7 @@ impl Stream for ByteStream {
     fn poll_next(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
         match self.inner.as_mut().poll_next(cx) {
             Poll::Ready(Some(Ok(bytes))) => Poll::Ready(Some(Ok(bytes))),
-            Poll::Ready(Some(Err(e))) => Poll::Ready(Some(Err(ApiError::Network(e)))),
+            Poll::Ready(Some(Err(e))) => Poll::Ready(Some(Err(network_error(e)))),
             Poll::Ready(None) => Poll::Ready(None),
             Poll::Pending => Poll::Pending,
         }
@@ -235,7 +235,7 @@ impl HttpClient {
                 .timeout(config.timeout)
                 .user_agent(&config.user_agent)
                 .build()
-                .map_err(ApiError::Network)?,
+                .map_err(network_error)?,
         };
 
         Ok(Self {
@@ -309,7 +309,7 @@ impl HttpClient {
             request = request.json(&body);
         }
 
-        let req = request.build().map_err(|e| ApiError::Network(e))?;
+        let req = request.build().map_err(network_error)?;
 
         let response = self.send_request(req, &options).await?;
         self.parse_response_raw(response).await
@@ -344,7 +344,7 @@ impl HttpClient {
             request = request.json(&body);
         }
 
-        let req = request.build().map_err(|e| ApiError::Network(e))?;
+        let req = request.build().map_err(network_error)?;
 
         let response = self.send_request(req, &options).await?;
         self.parse_response(response).await
@@ -383,7 +383,7 @@ impl HttpClient {
             request = request.json(&body);
         }
 
-        let req = request.build().map_err(|e| ApiError::Network(e))?;
+        let req = request.build().map_err(network_error)?;
 
         let response = self.send_request(req, &options).await?;
         self.parse_response(response).await
@@ -439,7 +439,7 @@ impl HttpClient {
         request = request.multipart(form);
 
         // Build the request
-        let mut req = request.build().map_err(|e| ApiError::Network(e))?;
+        let mut req = request.build().map_err(network_error)?;
         // A Form without parts (file_id-only call) is sent as no body at all:
         // the API rejects an empty multipart/form-data body with HTTP 500
         // (patched by af-sdk-generation/scripts/lib/fix_rust_empty_multipart.py).
@@ -464,7 +464,7 @@ impl HttpClient {
             let mut req = req;
             self.apply_auth_headers(&mut req, &options).await?;
             self.apply_custom_headers(&mut req, &options)?;
-            let response = self.client.execute(req).await.map_err(ApiError::Network)?;
+            let response = self.client.execute(req).await.map_err(network_error)?;
             if !response.status().is_success() {
                 let status_code = response.status().as_u16();
                 let body = response.text().await.ok();
@@ -509,7 +509,7 @@ impl HttpClient {
         request = request.multipart(form);
 
         // Build the request
-        let mut req = request.build().map_err(|e| ApiError::Network(e))?;
+        let mut req = request.build().map_err(network_error)?;
         // A Form without parts (file_id-only call) is sent as no body at all:
         // the API rejects an empty multipart/form-data body with HTTP 500
         // (patched by af-sdk-generation/scripts/lib/fix_rust_empty_multipart.py).
@@ -531,7 +531,7 @@ impl HttpClient {
             let mut req = req;
             self.apply_auth_headers(&mut req, &options).await?;
             self.apply_custom_headers(&mut req, &options)?;
-            let response = self.client.execute(req).await.map_err(ApiError::Network)?;
+            let response = self.client.execute(req).await.map_err(network_error)?;
             if !response.status().is_success() {
                 let status_code = response.status().as_u16();
                 let body = response.text().await.ok();
@@ -575,7 +575,7 @@ impl HttpClient {
             request = request.header("Content-Type", content_type).body(body);
         }
 
-        let req = request.build().map_err(|e| ApiError::Network(e))?;
+        let req = request.build().map_err(network_error)?;
 
         let response = self.send_request(req, &options).await?;
         self.parse_response(response).await
@@ -715,14 +715,14 @@ impl HttpClient {
                 .collect::<serde_json::Map<String, serde_json::Value>>();
             builder.json(&serde_json::Value::Object(body))
         };
-        let mut request = builder.build().map_err(ApiError::Network)?;
+        let mut request = builder.build().map_err(network_error)?;
         self.apply_custom_headers(&mut request, &None)?;
 
         let response = self
             .client
             .execute(request)
             .await
-            .map_err(ApiError::Network)?;
+            .map_err(network_error)?;
 
         let status_code = response.status().as_u16();
         if !response.status().is_success() {
@@ -731,7 +731,7 @@ impl HttpClient {
         }
 
         // Parse the token response using the configured property names.
-        let token_response: serde_json::Value = response.json().await.map_err(ApiError::Network)?;
+        let token_response: serde_json::Value = response.json().await.map_err(network_error)?;
 
         let access_token = token_response
             .get(&exchange.access_token_property)
@@ -814,11 +814,11 @@ impl HttpClient {
                     let delay = std::time::Duration::from_millis(100 * 2_u64.pow(attempt));
                     tokio::time::sleep(delay).await;
                 }
-                Err(e) => return Err(ApiError::Network(e)),
+                Err(e) => return Err(network_error(e)),
             }
         }
 
-        Err(ApiError::Network(last_error.unwrap()))
+        Err(network_error(last_error.unwrap()))
     }
 
     fn is_retryable_status(status_code: u16) -> bool {
@@ -830,7 +830,7 @@ impl HttpClient {
         T: DeserializeOwned,
     {
         let status = response.status().as_u16();
-        let text = response.text().await.map_err(ApiError::Network)?;
+        let text = response.text().await.map_err(network_error)?;
 
         // The status is authoritative, and it must be consulted *before* the
         // body is deserialized. An error payload that happens to fit `T` —
@@ -862,7 +862,7 @@ impl HttpClient {
     {
         let status_code = response.status().as_u16();
         let headers = response.headers().clone();
-        let text = response.text().await.map_err(ApiError::Network)?;
+        let text = response.text().await.map_err(network_error)?;
 
         // Same contract as `parse_response`: a non-2xx is an error even though
         // `RawResponse` could carry the status, because the success type `T`
@@ -930,12 +930,12 @@ impl HttpClient {
         }
 
         // Build the request
-        let req = request.build().map_err(|e| ApiError::Network(e))?;
+        let req = request.build().map_err(network_error)?;
 
         let response = self.send_request(req, &options).await?;
 
         // Parse response as JSON string and decode base64
-        let text = response.text().await.map_err(ApiError::Network)?;
+        let text = response.text().await.map_err(network_error)?;
         let base64_string: String = serde_json::from_str(&text).map_err(ApiError::Serialization)?;
         base64::engine::general_purpose::STANDARD
             .decode(&base64_string)
@@ -1028,7 +1028,7 @@ impl HttpClient {
         }
 
         // Build the request
-        let req = request.build().map_err(|e| ApiError::Network(e))?;
+        let req = request.build().map_err(network_error)?;
 
         let response = self.send_request(req, &options).await?;
 
@@ -1063,7 +1063,7 @@ impl HttpClient {
             request = request.json(&body);
         }
 
-        let req = request.build().map_err(|e| ApiError::Network(e))?;
+        let req = request.build().map_err(network_error)?;
 
         let response = self.send_request(req, &options).await?;
 
@@ -1473,4 +1473,14 @@ mod tests {
             "Fern telemetry headers are stripped (fix_rust_strip_telemetry_headers.py): {seen:?}"
         );
     }
+}
+
+// Patched (fix_rust_redact_network_error_url.py, RS-KEYLEAK): reqwest prints the request URL in
+// its errors, and this API's key travels in the query string. Drop the query before the error is
+// stored, so neither Display nor Debug of ApiError::Network can print the key.
+fn network_error(mut error: reqwest::Error) -> ApiError {
+    if let Some(url) = error.url_mut() {
+        url.set_query(None);
+    }
+    ApiError::Network(error)
 }

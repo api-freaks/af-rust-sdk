@@ -26,7 +26,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-apifreaks = "2.0.2"
+apifreaks = "2.1.0"
 ```
 
 Or install via cargo:
