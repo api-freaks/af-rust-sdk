@@ -9405,6 +9405,122 @@ async fn main() {
 </dl>
 </details>
 
+<details><summary><code>client.<a href="/src/client.rs">ocr_predict</a>(api_key: Option&lt;String&gt;, model: Option&lt;OcrPredictRequestModel&gt;, url: Option&lt;Option&lt;String&gt;&gt;, page_range: Option&lt;Option&lt;String&gt;&gt;, zone: Option&lt;Option&lt;String&gt;&gt;, new_line: Option&lt;Option&lt;i64&gt;&gt;) -> Result&lt;OcrPredictResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send an image, a PDF or a ZIP of images in the multipart field `file`, or a link in `url`. The response holds one entry in OCRText for each image, page, file or zone sent, in the order sent.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use apifreaks::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        ..Default::default()
+    };
+    let client = ApiFreaks::new(config).expect("Failed to build client");
+    client
+        .ocr_predict(
+            &OcrPredictRequest {
+                api_key: "apiKey".to_string(),
+                model: OcrPredictRequestModel::OcrV1,
+                file: Some(std::fs::read("image.png").unwrap()),
+                url: None,
+                page_range: None,
+                zone: None,
+                new_line: None,
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**api_key:** `String` — Your API key
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**model:** `OcrPredictRequestModel` — `ocr-v1` is the general model for documents and photos (250 credits per request). `mini-ocr-v1` reads text CAPTCHAs (150 credits per request) and does not take PDFs, `page_range` or `zone`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**url:** `Option<String>` — URL of the image or PDF to read. Required when no `file` is sent.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_range:** `Option<String>` — The pages of a PDF to read, as single pages, ranges or both separated by commas, such as `1,3,5-10`, or `allpages`. Only for PDFs sent to `ocr-v1`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**zone:** `Option<String>` — The areas of a single image to read, in pixels, as `top:left:height:width` from the top-left corner. Separate several zones with commas. Only for single images sent to `ocr-v1`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**new_line:** `Option<i64>` — Set to 1 to split the text of each file into one string per line.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.<a href="/src/client.rs">currency_latest_rates</a>(api_key: Option&lt;String&gt;, format: Option&lt;Option&lt;CurrencyLatestRatesRequestFormat&gt;&gt;, base: Option&lt;Option&lt;String&gt;&gt;, updates: Option&lt;Option&lt;CurrencyLatestRatesRequestUpdates&gt;&gt;) -> Result&lt;CurrencyLatestRatesResponse, ApiError&gt;</code></summary>
 <dl>
 <dd>

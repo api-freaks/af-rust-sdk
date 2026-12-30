@@ -5431,6 +5431,73 @@ impl ApiFreaks {
             .await
     }
 
+    /// Send an image, a PDF or a ZIP of images in the multipart field `file`, or a link in `url`. The response holds one entry in OCRText for each image, page, file or zone sent, in the order sent.
+    ///
+    /// # Arguments
+    ///
+    /// * `api_key` - Your API key
+    /// * `model` - `ocr-v1` is the general model for documents and photos (250 credits per request). `mini-ocr-v1` reads text CAPTCHAs (150 credits per request) and does not take PDFs, `page_range` or `zone`.
+    /// * `url` - URL of the image or PDF to read. Required when no `file` is sent.
+    /// * `page_range` - The pages of a PDF to read, as single pages, ranges or both separated by commas, such as `1,3,5-10`, or `allpages`. Only for PDFs sent to `ocr-v1`.
+    /// * `zone` - The areas of a single image to read, in pixels, as `top:left:height:width` from the top-left corner. Separate several zones with commas. Only for single images sent to `ocr-v1`.
+    /// * `new_line` - Set to 1 to split the text of each file into one string per line.
+    /// * `request` - Multipart form-data request body containing the file to read.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use apifreaks_api::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ApiFreaks::new(config).expect("Failed to build client");
+    ///     client
+    ///         .ocr_predict(
+    ///             &OcrPredictRequest {
+    ///                 api_key: "apiKey".to_string(),
+    ///                 model: OcrPredictRequestModel::OcrV1,
+    ///                 file: b"test file content".to_vec(),
+    ///                 url: None,
+    ///                 page_range: None,
+    ///                 zone: None,
+    ///                 new_line: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn ocr_predict(
+        &self,
+        request: &OcrPredictRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<OcrPredictResponse, ApiError> {
+        self.http_client
+            .execute_multipart_request(
+                Method::POST,
+                "v1.0/ocr/predict",
+                request.clone().to_multipart(),
+                QueryBuilder::new()
+                    .string("apiKey", request.api_key.clone())
+                    .serialize("model", Some(request.model.clone()))
+                    .string("url", request.url.clone())
+                    .string("page_range", request.page_range.clone())
+                    .string("zone", request.zone.clone())
+                    .int("new_line", request.new_line.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
+
     /// Get live forex rates for all world currencies with customizable update frequency
     ///
     /// # Arguments
