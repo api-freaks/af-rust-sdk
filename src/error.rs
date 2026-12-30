@@ -112,6 +112,14 @@ pub enum ApiError {
         error: Option<String>,
         path: Option<String>,
     },
+    #[error("BadGatewayError: {message}")]
+    BadGatewayError {
+        message: String,
+        timestamp: Option<String>,
+        status: Option<i64>,
+        error: Option<String>,
+        path: Option<String>,
+    },
     #[error("UnsupportedMediaTypeError: {message}")]
     UnsupportedMediaTypeError {
         message: String,
@@ -616,6 +624,39 @@ impl ApiError {
                     }
                 }
                 return Self::MethodNotAllowedError {
+                    message: body.unwrap_or("Unknown error").to_string(),
+                    timestamp: None,
+                    status: None,
+                    error: None,
+                    path: None,
+                };
+            }
+            502 => {
+                // Parse error body for BadGatewayError;
+                if let Some(body_str) = body {
+                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
+                        return Self::BadGatewayError {
+                            message: parsed
+                                .get("message")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("Unknown error")
+                                .to_string(),
+                            timestamp: parsed
+                                .get("timestamp")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                            status: parsed
+                                .get("status")
+                                .and_then(|v| serde_json::from_value::<i64>(v.clone()).ok()),
+                            error: parsed
+                                .get("error")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                            path: parsed
+                                .get("path")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                        };
+                    }
+                }
+                return Self::BadGatewayError {
                     message: body.unwrap_or("Unknown error").to_string(),
                     timestamp: None,
                     status: None,

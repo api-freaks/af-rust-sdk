@@ -1429,6 +1429,119 @@ impl ApiFreaks {
             .await
     }
 
+    /// Validates one email address and returns its deliverability status, reason, risk score, and domain, account and DNS details. Send `ip` to add geolocation and security data for that IP address.
+    ///
+    /// # Arguments
+    ///
+    /// * `api_key` - Your API key
+    /// * `format` - Response format: json or xml. Any other value returns a 406.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use apifreaks_api::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ApiFreaks::new(config).expect("Failed to build client");
+    ///     client
+    ///         .email_validate_v2(
+    ///             &EmailValidateV2Request {
+    ///                 api_key: "apiKey".to_string(),
+    ///                 email: "email".to_string(),
+    ///                 format: None,
+    ///                 name: None,
+    ///                 ip: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn email_validate_v2(
+        &self,
+        request: &EmailValidateV2Request,
+        options: Option<RequestOptions>,
+    ) -> Result<EmailValidateV2Response, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                "v2.0/email-validation/single",
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                QueryBuilder::new()
+                    .string("apiKey", request.api_key.clone())
+                    .serialize("format", request.format.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
+
+    /// Validates up to `100` email addresses and returns one result for each, in the same order as the request.
+    ///
+    /// # Arguments
+    ///
+    /// * `api_key` - Your API key
+    /// * `format` - Response format: json or xml. Any other value returns a 406.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use apifreaks_api::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ApiFreaks::new(config).expect("Failed to build client");
+    ///     client
+    ///         .bulk_email_validate_v2(
+    ///             &BulkEmailValidateV2Request {
+    ///                 api_key: "apiKey".to_string(),
+    ///                 email_data: vec![BulkEmailValidateV2RequestEmailDataItem {
+    ///                     email: "email".to_string(),
+    ///                     ..Default::default()
+    ///                 }],
+    ///                 format: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn bulk_email_validate_v2(
+        &self,
+        request: &BulkEmailValidateV2Request,
+        options: Option<RequestOptions>,
+    ) -> Result<BulkEmailValidateV2Response, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                "v2.0/email-validation/bulk",
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                QueryBuilder::new()
+                    .string("apiKey", request.api_key.clone())
+                    .serialize("format", request.format.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
+
     /// Validates a single phone number and returns detailed metadata including carrier, line type, geolocation, time zones, and standardized formats.
     ///
     /// # Arguments
@@ -2434,6 +2547,187 @@ impl ApiFreaks {
                 QueryBuilder::new()
                     .string("apiKey", request.api_key.clone())
                     .serialize("format", request.format.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
+
+    /// The Domain Search API is designed to simplify the process of finding available domain names across all top-level domains (TLDs) and second-level domains (SLDs).
+    ///
+    /// # Arguments
+    ///
+    /// * `api_key` - Your API key
+    /// * `format` - Format of the response: json or xml.
+    /// * `domain` - Domain name to check. Uppercase letters and surrounding spaces are accepted. A full URL or subdomain is reduced to the registrable domain, and internationalised names are returned in Punycode.
+    /// * `source` - Data source: dns (default) or whois. The value must be lowercase. whois can also return expiry_date and domain_status, and the two sources can disagree on availability itself: a name dns reports as AVAILABLE can be UNAVAILABLE in whois.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use apifreaks_api::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ApiFreaks::new(config).expect("Failed to build client");
+    ///     client
+    ///         .domain_availability_check_v2(
+    ///             &DomainAvailabilityCheckV2QueryRequest {
+    ///                 api_key: "apiKey".to_string(),
+    ///                 domain: "domain".to_string(),
+    ///                 format: None,
+    ///                 source: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn domain_availability_check_v2(
+        &self,
+        request: &DomainAvailabilityCheckV2QueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<DomainAvailabilityCheckV2Response, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                "v2.0/domain/availability",
+                None,
+                QueryBuilder::new()
+                    .string("apiKey", request.api_key.clone())
+                    .serialize("format", request.format.clone())
+                    .string("domain", request.domain.clone())
+                    .serialize("source", request.source.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
+
+    /// Check the availability of a list of domains. Up to `100 entries per request`, counted before repeats are removed. Each entry is trimmed, lowercased, reduced from a URL or subdomain to the registrable domain and converted to Punycode when it is internationalised. The same text sent twice returns one result. Two spellings of one domain return two results and are billed as two.
+    ///
+    /// # Arguments
+    ///
+    /// * `api_key` - Your API key
+    /// * `format` - Format of the response: json or xml.
+    /// * `source` - Data source: dns (default) or whois. whois can also return expiry_date and domain_status, and the two sources can disagree on availability itself: a name dns reports as AVAILABLE can be UNAVAILABLE in whois.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use apifreaks_api::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ApiFreaks::new(config).expect("Failed to build client");
+    ///     client
+    ///         .bulk_domain_availability_check_v2(
+    ///             &BulkDomainAvailabilityCheckV2Request {
+    ///                 api_key: "apiKey".to_string(),
+    ///                 domain_names: vec!["domainNames".to_string()],
+    ///                 format: None,
+    ///                 source: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn bulk_domain_availability_check_v2(
+        &self,
+        request: &BulkDomainAvailabilityCheckV2Request,
+        options: Option<RequestOptions>,
+    ) -> Result<BulkDomainAvailabilityCheckV2Response, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                "v2.0/domain/availability",
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                QueryBuilder::new()
+                    .string("apiKey", request.api_key.clone())
+                    .serialize("format", request.format.clone())
+                    .serialize("source", request.source.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
+
+    /// The Domain Search API is designed to simplify the process of finding available domain names across all top-level domains (TLDs) and second-level domains (SLDs).
+    ///
+    /// # Arguments
+    ///
+    /// * `api_key` - Your API key
+    /// * `format` - Format of the response: json or xml.
+    /// * `domain` - Domain name to check and build suggestions from. Uppercase letters and surrounding spaces are accepted. A full URL or subdomain is reduced to the registrable domain, and internationalised names are returned in Punycode.
+    /// * `source` - Data source: dns (default) or whois. The value must be lowercase. whois can also return expiry_date and domain_status, and the two sources can disagree on availability itself: a name dns reports as AVAILABLE can be UNAVAILABLE in whois.
+    /// * `sug` - Omit it, or send true, to get an array of suggested domains. Any other value (false, 0, an empty string) returns a single result for exactly the given domain.
+    /// * `count` - Number of suggestions, a whole number from 1 to 100. At least 5 are returned for lower values. 0, negative, decimal or non-numeric values and values over 100 return 400.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use apifreaks_api::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ApiFreaks::new(config).expect("Failed to build client");
+    ///     client
+    ///         .domain_availability_suggestions_v2(
+    ///             &DomainAvailabilitySuggestionsV2QueryRequest {
+    ///                 api_key: "apiKey".to_string(),
+    ///                 domain: "domain".to_string(),
+    ///                 format: None,
+    ///                 source: None,
+    ///                 sug: None,
+    ///                 count: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn domain_availability_suggestions_v2(
+        &self,
+        request: &DomainAvailabilitySuggestionsV2QueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<DomainAvailabilitySuggestionsV2Response, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                "v2.0/domain/availability/suggestions",
+                None,
+                QueryBuilder::new()
+                    .string("apiKey", request.api_key.clone())
+                    .serialize("format", request.format.clone())
+                    .string("domain", request.domain.clone())
+                    .serialize("source", request.source.clone())
+                    .bool("sug", request.sug.clone())
+                    .int("count", request.count.clone())
                     .build(),
                 options,
             )
